@@ -88,13 +88,24 @@ function state(a){let s=saved[a.rank]||{status:'Need'};if(s.status==='Need to bu
 function persist(){localStorage.setItem(KEY,JSON.stringify(saved));render();}
 function normaliseMatch(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'');}
 function syncCollectionToTop500(){
- // Only owned vinyl copies count towards the vinyl-only Rolling Stone challenge.
+ // An owned vinyl entry in My Music Collection must also count towards the
+ // vinyl-only Top 500 challenge. CDs and cassettes remain separate.
+ let changed=false;
  otherRecords.forEach(r=>{
-  if(!r || String(r.format||'').toLowerCase()!=='vinyl' || !['Owned','Gift received'].includes(r.status)) return;
-  const match=albums.find(a=>normaliseMatch(a.artist)===normaliseMatch(r.artist) && normaliseMatch(a.title)===normaliseMatch(r.title));
-  if(match){const current=saved[match.rank]||{status:'Need'};if(current.status!=='Owned'&&current.status!=='Gift received')saved[match.rank]={...current,status:r.status,date:r.date||current.date||'',price:r.price||current.price||'',details:r.details||current.details||'',notes:r.notes||current.notes||''};}
+  if(!r || normaliseMatch(r.format)!=='vinyl' || !['Owned','Gift received'].includes(String(r.status||'').trim())) return;
+  const artistKey=normaliseMatch(r.artist), titleKey=normaliseMatch(r.title);
+  if(!artistKey || !titleKey) return;
+  const match=albums.find(a=>normaliseMatch(a.artist)===artistKey && normaliseMatch(a.title)===titleKey);
+  if(match){
+   const current=saved[match.rank]||{status:'Need'};
+   // Preserve an existing Top 500 status; otherwise promote it from the collection.
+   if(current.status!=='Owned'&&current.status!=='Gift received'){
+    saved[match.rank]={...current,status:r.status,date:r.date||current.date||'',price:r.price||current.price||'',details:r.details||current.details||'',notes:r.notes||current.notes||''};
+    changed=true;
+   }
+  }
  });
- localStorage.setItem(KEY,JSON.stringify(saved));
+ if(changed) localStorage.setItem(KEY,JSON.stringify(saved));
 }
 function counts(){let owned=albums.filter(a=>{let s=state(a);return s.status==='Owned'||s.status==='Gift received'}).length;$('ownedCount').textContent=owned;$('remainingCount').textContent=Math.max(0,albums.length-owned);$('percent').textContent=Math.round(owned/Math.max(1,albums.length)*100)+'%';$('progressBar').style.width=(owned/Math.max(1,albums.length)*100)+'%';$('coverage').textContent=albums.length+' of 500 album records currently loaded';}
 function goView(next){view=next;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===next));$('search').value='';render();document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -146,6 +157,7 @@ function saveOther(){
  const record={id:editingOtherId||String(Date.now()),artist,title,type:$('otherType').value,year:$('otherYear').value,format:$('otherFormat').value,status:$('otherStatus').value,date:$('otherDate').value,price:$('otherPrice').value,details:$('otherDetails').value,notes:$('otherNotes').value};
  if(editingOtherId){otherRecords=otherRecords.map(x=>x.id===editingOtherId?record:x)}else{otherRecords.unshift(record)}
  localStorage.setItem('vinyl500_other_records_v1',JSON.stringify(otherRecords));
+ syncCollectionToTop500();
  $('otherModal').classList.remove('show');render();
 }
 function openWishModal(r){editingWishId=r?r.id:null;$('wishModalTitle').textContent=r?'Edit wishlist item':'Add to My Wishlist';$('wishArtist').value=r?.artist||'';$('wishTitle').value=r?.title||'';$('wishFormat').value=r?.format||'Vinyl';$('wishType').value=r?.type||'Album';$('wishPrice').value=r?.price||'';$('wishWhere').value=r?.where||'';$('wishNotes').value=r?.notes||'';$('wishModal').classList.add('show');}
