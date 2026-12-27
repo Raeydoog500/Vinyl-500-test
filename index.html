@@ -46,7 +46,7 @@ main{padding:14px;max-width:850px;margin:auto}.search{display:flex;gap:8px;margi
 <main><div class="search"><input id="search" placeholder="Search album, artist or ranking…" autocomplete="off"></div>
 <div id="topFilters" class="filter"><button class="active" data-filter="all">All albums</button><button data-filter="need">Need</button><button data-filter="owned">Owned</button><button data-filter="gifts">Gift received</button></div>
 <div id="wishlistTools" style="display:none;margin:4px 0 14px"><button id="addWish" class="quickadd" style="width:100%">＋ Add to My Wishlist</button><p style="font-size:12px;color:#b6aa9b;margin:9px 2px">Save anything you want to find, including albums outside the Rolling Stone Top 500. The format you want is recorded separately.</p></div>
-<div id="otherTools" style="display:none;margin:4px 0 14px"><button id="addOther" style="background:#182b3a;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:750;width:100%">＋ Add a record to my collection</button><p style="font-size:12px;color:#6c7780;margin:9px 2px">Your wider physical music collection: vinyl outside the Top 500, CDs and cassette tapes. This section never affects your vinyl-only Top 500 progress.</p></div><div id="list" class="list"></div></main>
+<div id="otherTools" style="display:none;margin:4px 0 14px"><button id="addOther" style="background:#182b3a;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:750;width:100%">＋ Add a record to my collection</button><p style="font-size:12px;color:#6c7780;margin:9px 2px">Your wider physical music collection: vinyl, CDs and cassette tapes. Owned vinyl that matches a Top 500 album also updates your Top 500 progress.</p></div><div id="list" class="list"></div></main>
 <footer>Rolling Stone 2023 list • Your changes are saved on this device.<br><button onclick="exportBackup()" style="margin:12px 5px;padding:9px 12px;border-radius:9px;border:1px solid #cfc7b9;background:#fff">Export backup</button><label style="display:inline-block;margin:12px 5px;padding:9px 12px;border-radius:9px;border:1px solid #cfc7b9;background:#fff;color:#182b3a;font-size:11px;font-weight:700">Import backup<input type="file" accept="application/json" onchange="importBackup(event)" style="display:none"></label></footer>
 <div id="modal" class="modal"><div class="sheet"><h2 id="modalTitle">Update album</h2><div id="modalSub" class="artist"></div>
 <label>Collection status</label><select id="status"><option value="Need">Need</option><option value="Owned">Owned</option><option value="Gift received">Gift received</option></select>
@@ -56,7 +56,7 @@ main{padding:14px;max-width:850px;margin:auto}.search{display:flex;gap:8px;margi
 <div class="buttons"><button id="cancel">Cancel</button><button class="save" id="save">Save album</button></div></div></div>
 
 <div id="otherModal" class="modal"><div class="sheet">
-<h2 id="otherModalTitle">Add to My Music Collection</h2><div class="artist">Your physical music collection, separate from the vinyl-only Top 500</div>
+<h2 id="otherModalTitle">Add to My Music Collection</h2><div class="artist">Your physical music collection. Matching owned vinyl albums also update the Top 500 tracker.</div>
 <label>Artist</label><input id="otherArtist" placeholder="Artist or band" required>
 <label>Record title</label><input id="otherTitle" placeholder="Album or single title" required>
 <div class="row"><div><label>Record type</label><select id="otherType"><option>Album</option><option>7-inch single</option><option>12-inch single</option><option>EP</option><option>Box set</option><option>Other</option></select></div><div><label>Year (optional)</label><input id="otherYear" type="number" min="1900" max="2100" placeholder="e.g. 1994"></div></div>
@@ -86,12 +86,23 @@ let editingOtherId=null, editingWishId=null; let view='all', filter='all', activ
 const $=id=>document.getElementById(id);
 function state(a){let s=saved[a.rank]||{status:'Need'};if(s.status==='Need to buy'||s.status==='Want to buy')s={...s,status:'Need'};return s;}
 function persist(){localStorage.setItem(KEY,JSON.stringify(saved));render();}
-function counts(){let owned=Object.values(saved).filter(x=>x.status==='Owned'||x.status==='Gift received').length;let entered=albums.length; $('ownedCount').textContent=owned;$('remainingCount').textContent=Math.max(0,albums.length-owned);$('percent').textContent=Math.round(owned/Math.max(1,albums.length)*100)+'%';$('progressBar').style.width=(owned/Math.max(1,albums.length)*100)+'%';$('coverage').textContent=albums.length+' of 500 album records currently loaded';}
+function normaliseMatch(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'');}
+function syncCollectionToTop500(){
+ // Only owned vinyl copies count towards the vinyl-only Rolling Stone challenge.
+ otherRecords.forEach(r=>{
+  if(!r || String(r.format||'').toLowerCase()!=='vinyl' || !['Owned','Gift received'].includes(r.status)) return;
+  const match=albums.find(a=>normaliseMatch(a.artist)===normaliseMatch(r.artist) && normaliseMatch(a.title)===normaliseMatch(r.title));
+  if(match){const current=saved[match.rank]||{status:'Need'};if(current.status!=='Owned'&&current.status!=='Gift received')saved[match.rank]={...current,status:r.status,date:r.date||current.date||'',price:r.price||current.price||'',details:r.details||current.details||'',notes:r.notes||current.notes||''};}
+ });
+ localStorage.setItem(KEY,JSON.stringify(saved));
+}
+function counts(){let owned=albums.filter(a=>{let s=state(a);return s.status==='Owned'||s.status==='Gift received'}).length;$('ownedCount').textContent=owned;$('remainingCount').textContent=Math.max(0,albums.length-owned);$('percent').textContent=Math.round(owned/Math.max(1,albums.length)*100)+'%';$('progressBar').style.width=(owned/Math.max(1,albums.length)*100)+'%';$('coverage').textContent=albums.length+' of 500 album records currently loaded';}
 function goView(next){view=next;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===next));$('search').value='';render();document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});}
 function showStats(){alert('Your Top 500 progress is shown above. The current prototype contains '+albums.length+' loaded album entries.');}
 function quickSearch(){const q=$('quickSearch').value.trim();goView('all');$('search').value=q;render();}
 function quickAdd(){const q=$('quickSearch').value.trim().toLowerCase();if(q){const match=albums.find(a=>(a.artist+' '+a.title).toLowerCase().includes(q));if(match){edit(match.rank);return;}const other=otherRecords.find(r=>(r.artist+' '+r.title).toLowerCase().includes(q));if(other){editOther(other.id);return;}$('otherTitle').value=$('quickSearch').value.trim();openOtherModal(null);$('otherTitle').value=$('quickSearch').value.trim();return;}openOtherModal(null);}
 function render(){
+ syncCollectionToTop500();
  counts();
  const otherMode=view==='other', wishMode=view==='wishlist';
  $('topFilters').style.display=(!otherMode&&!wishMode)?'flex':'none';
