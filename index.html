@@ -13,7 +13,7 @@ header{background:linear-gradient(145deg,#211d1b,#111);color:#f7eee2;padding:22p
 nav{display:flex;gap:8px;padding:12px 14px;overflow:auto;background:#201e1c;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
 nav button,.filter button{border:1px solid #51453e;background:#292624;border-radius:20px;padding:8px 13px;color:var(--ink);white-space:nowrap;font-weight:600}
 nav button.active,.filter button.active{background:#b83232;color:#fff;border-color:#b83232}
-main{padding:14px;max-width:850px;margin:auto}.search{display:flex;gap:8px;margin:2px 0 12px}.search input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;background:#242321;color:var(--ink)}
+main{padding:14px;max-width:850px;margin:auto}.main-tools{display:flex;flex-direction:column;gap:9px;margin:2px 0 12px}.main-tools .quickadd{width:100%}.search{display:flex;gap:8px;margin:0}.search input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;background:#242321;color:var(--ink)}
 .filter{display:flex;align-items:center;gap:9px;padding:2px 0 12px}.filter label{font:700 11px system-ui;color:var(--muted);white-space:nowrap}.filter select{max-width:210px;border:1px solid #51453e;border-radius:10px;padding:9px 32px 9px 11px;background:#292624;color:var(--ink);font-weight:650;font-size:12px}
 .list{display:grid;gap:10px}.album{display:grid;grid-template-columns:76px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
 .cover{width:76px;height:76px;border-radius:6px;background:linear-gradient(135deg,#4a302d,#9d3b37);display:flex;align-items:center;justify-content:center;text-align:center;color:#f5e9dc;font-size:10px;padding:5px;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}
@@ -32,7 +32,7 @@ main{padding:14px;max-width:850px;margin:auto}.search{display:flex;gap:8px;margi
 <section class="dashboard">
  <div class="welcome"><div class="eyebrow">THE COLLECTOR'S EDITION</div><h2>Your music. Your collection.</h2>
  <p>A home for every record, album and discovery. Find what you own before you buy — and keep track of what you're hunting for.</p>
- <div class="quicksearch"><input id="quickSearch" placeholder="Quick search artist or album…" autocomplete="off"><button id="quickSearchBtn">Search</button></div></div>
+</div>
  <div class="dashsection">YOUR COLLECTION</div>
  <div class="dashgrid">
   <button class="dashcard" onclick="goView('other')"><span class="dashicon">♫</span><strong>My Music Collection</strong><small>All formats, one library</small></button>
@@ -40,13 +40,12 @@ main{padding:14px;max-width:850px;margin:auto}.search{display:flex;gap:8px;margi
   <button class="dashcard" onclick="goView('wishlist')"><span class="dashicon">＋</span><strong>My Wishlist</strong><small>Anything you want to find</small></button>
   <button class="dashcard" onclick="showStats()"><span class="dashicon">▥</span><strong>Collection Progress</strong><small>Your collecting milestones</small></button>
  </div>
- <button class="quickadd" id="quickAdd" style="width:100%">＋ Quick Add a record</button>
 </section>
 <nav><button class="active" data-view="all">Top 500</button><button data-view="owned">Owned</button><button data-view="need">Need</button><button data-view="wishlist">My Wishlist</button><button data-view="other">My Music Collection</button></nav>
-<main><div class="search"><input id="search" placeholder="Search album, artist or ranking…" autocomplete="off"></div>
+<main><div class="main-tools"><button id="addRecord" class="quickadd">＋ Add Record</button><div class="search"><input id="search" placeholder="Search artist, album or record…" autocomplete="off"></div></div>
 <div id="topFilters" class="filter"><label for="topFilterSelect">Show:</label><select id="topFilterSelect"><option value="all">All albums</option><option value="need">Need</option><option value="owned">Owned</option><option value="gifts">Gift received</option></select></div>
 <div id="wishlistTools" style="display:none;margin:4px 0 14px"><button id="addWish" class="quickadd" style="width:100%">＋ Add to My Wishlist</button><p style="font-size:12px;color:#b6aa9b;margin:9px 2px">Save anything you want to find, including albums outside the Rolling Stone Top 500. The format you want is recorded separately.</p></div>
-<div id="otherTools" style="display:none;margin:4px 0 14px"><button id="addOther" style="background:#182b3a;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:750;width:100%">＋ Add a record to my collection</button><p style="font-size:12px;color:#6c7780;margin:9px 2px">Your wider physical music collection: vinyl, CDs and cassette tapes. Owned vinyl that matches a Top 500 album also updates your Top 500 progress.</p></div><div id="list" class="list"></div></main>
+<div id="otherTools" style="display:none;margin:4px 0 14px"><p style="font-size:12px;color:#b6aa9b;margin:9px 2px">Your wider physical music collection: vinyl, CDs and cassette tapes. Owned vinyl that matches a Top 500 album also updates your Top 500 progress. Use the Add Record button above to add an item.</p></div><div id="list" class="list"></div></main>
 <footer>Rolling Stone 2023 list • Your changes are saved on this device.<br><button onclick="exportBackup()" style="margin:12px 5px;padding:9px 12px;border-radius:9px;border:1px solid #cfc7b9;background:#fff">Export backup</button><label style="display:inline-block;margin:12px 5px;padding:9px 12px;border-radius:9px;border:1px solid #cfc7b9;background:#fff;color:#182b3a;font-size:11px;font-weight:700">Import backup<input type="file" accept="application/json" onchange="importBackup(event)" style="display:none"></label></footer>
 <div id="modal" class="modal"><div class="sheet"><h2 id="modalTitle">Update album</h2><div id="modalSub" class="artist"></div>
 <label>Collection status</label><select id="status"><option value="Need">Need</option><option value="Owned">Owned</option><option value="Gift received">Gift received</option></select>
@@ -110,8 +109,6 @@ function syncCollectionToTop500(){
 function counts(){let owned=albums.filter(a=>{let s=state(a);return s.status==='Owned'||s.status==='Gift received'}).length;$('ownedCount').textContent=owned;$('remainingCount').textContent=Math.max(0,albums.length-owned);$('percent').textContent=Math.round(owned/Math.max(1,albums.length)*100)+'%';$('progressBar').style.width=(owned/Math.max(1,albums.length)*100)+'%';$('coverage').textContent=albums.length+' of 500 album records currently loaded';}
 function goView(next){view=next;if(next!=='all'){filter='all';$('topFilterSelect').value='all';}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===next));$('search').value='';render();document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});}
 function showStats(){alert('Your Top 500 progress is shown above. The current prototype contains '+albums.length+' loaded album entries.');}
-function quickSearch(){const q=$('quickSearch').value.trim();goView('all');$('search').value=q;render();}
-function quickAdd(){const q=$('quickSearch').value.trim().toLowerCase();if(q){const match=albums.find(a=>(a.artist+' '+a.title).toLowerCase().includes(q));if(match){edit(match.rank);return;}const other=otherRecords.find(r=>(r.artist+' '+r.title).toLowerCase().includes(q));if(other){editOther(other.id);return;}$('otherTitle').value=$('quickSearch').value.trim();openOtherModal(null);$('otherTitle').value=$('quickSearch').value.trim();return;}openOtherModal(null);}
 function render(){
  syncCollectionToTop500();
  counts();
@@ -175,8 +172,8 @@ $('save').onclick=()=>{saved[activeRank]={status:$('status').value,date:$('date'
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>goView(b.dataset.view));
 $('topFilterSelect').onchange=e=>{filter=e.target.value;render();};
 $('search').oninput=render;
-$('quickSearchBtn').onclick=quickSearch;$('quickSearch').addEventListener('keydown',e=>{if(e.key==='Enter')quickSearch();});$('quickAdd').onclick=quickAdd;
-$('addOther').onclick=()=>openOtherModal(null);$('otherCancel').onclick=()=>$('otherModal').classList.remove('show');$('otherSave').onclick=saveOther;
+$('addRecord').onclick=()=>openOtherModal(null);
+$('otherCancel').onclick=()=>$('otherModal').classList.remove('show');$('otherSave').onclick=saveOther;
 $('addWish').onclick=()=>openWishModal(null);$('wishCancel').onclick=()=>$('wishModal').classList.remove('show');$('wishSave').onclick=saveWish;
 render();
 if ('serviceWorker' in navigator) {
