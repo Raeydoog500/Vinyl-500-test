@@ -171,13 +171,13 @@ function unlinkDeletedCollectionRecord(record){
  }
 }
 function counts(){let owned=albums.filter(a=>{let s=state(a);return s.status==='Owned'||s.status==='Gift received'}).length;$('ownedCount').textContent=owned;$('remainingCount').textContent=Math.max(0,albums.length-owned);$('percent').textContent=Math.round(owned/Math.max(1,albums.length)*100)+'%';$('progressBar').style.width=(owned/Math.max(1,albums.length)*100)+'%';$('coverage').textContent=albums.length+' of 500 album records in the Top 500';}
-function goView(next){if(next==='musicHome'){next='all';}view=next;if(next!=='all'){filter='all';$('topFilterSelect').value='all';}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===next));$('search').value='';render();document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});}
+function goView(next){view=next;if(next!=='all'){filter='all';$('topFilterSelect').value='all';}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===next));$('search').value='';render();document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});}
 function showStats(){goView('stats');}
 function render(){
  syncCollectionToTop500();
  counts();
  const homeMode=view==='home', musicHomeMode=view==='musicHome', otherMode=view==='other', booksMode=view==='books', filmsMode=view==='films', wishMode=view==='wishlist', statsMode=view==='stats';
- $('topFilters').style.display=view==='all'?'flex':'none';document.querySelector('.dashboard').style.display=homeMode?'block':'none';document.querySelector('nav').style.display=homeMode?'none':'flex';document.querySelector('header').style.display=homeMode?'none':'block';$('filmsTools').style.display=filmsMode?'block':'none';
+ $('topFilters').style.display=view==='all'?'flex':'none';document.querySelector('.dashboard').style.display=homeMode?'block':'none';$('dashboardMusic').style.display='none';document.querySelector('nav').style.display=homeMode?'none':'flex';document.querySelector('header').style.display=homeMode?'none':'block';$('filmsTools').style.display=filmsMode?'block':'none';
  $('otherTools').style.display=otherMode?'block':'none';$('booksTools').style.display=booksMode?'block':'none';$('addBook').style.display=booksMode?'block':'none';
  $('wishlistTools').style.display=wishMode?'block':'none';
  $('addRecord').style.display=(statsMode||booksMode)?'none':'block';
@@ -187,7 +187,8 @@ function render(){
  let rankRange=$('rankRange')?.value||'all';
  if(homeMode||musicHomeMode){
   $('topFilters').style.display='none';$('otherTools').style.display='none';$('booksTools').style.display='none';$('filmsTools').style.display='none';$('wishlistTools').style.display='none';$('addRecord').style.display='none';$('search').parentElement.style.display='none';$('list').innerHTML='';
-  if(musicHomeMode){$('dashboardMusic').style.display='block';document.querySelector('.dashboard').style.display='none';$('dashboardMusic').innerHTML='<div class="welcome"><div class="eyebrow">MY COLLECTIONS / MUSIC</div><h2>Music</h2><p>Your VINYL 500 challenge and wider music library.</p></div><div class="dashgrid"><button class="dashcard" onclick="goView(\'all\')"><div class="dashart"><strong style="font-size:38px;color:#d56a60">500</strong></div><div class="dashcopy"><strong>VINYL 500</strong><small>The Rolling Stone 2020 album challenge</small></div></button><button class="dashcard" onclick="goView(\'other\')"><div class="dashart"><strong style="font-size:38px;color:#d6b27b">♫</strong></div><div class="dashcopy"><strong>My Music Collection</strong><small>Vinyl, CDs and cassette tapes</small></div></button><button class="dashcard" onclick="showStats()"><div class="dashart"><strong style="font-size:38px;color:#d56a60">▥</strong></div><div class="dashcopy"><strong>Music Collection Progress</strong><small>Your Top 500 and music statistics</small></div></button></div>';return;}
+  $('dashboardMusic').style.display=musicHomeMode?'block':'none';
+  if(musicHomeMode){document.querySelector('.dashboard').style.display='none';document.querySelector('nav').style.display='none';$('dashboardMusic').innerHTML='<div class="welcome"><div class="eyebrow">MY COLLECTIONS / MUSIC</div><h2>Music</h2><p>Your VINYL 500 challenge and wider music library.</p></div><div class="dashgrid"><button class="dashcard" onclick="goView(\'all\')"><div class="dashart"><strong style="font-size:38px;color:#d56a60">500</strong></div><div class="dashcopy"><strong>VINYL 500</strong><small>The Rolling Stone 2020 album challenge</small></div></button><button class="dashcard" onclick="goView(\'other\')"><div class="dashart"><strong style="font-size:38px;color:#d6b27b">♫</strong></div><div class="dashcopy"><strong>My Music Collection</strong><small>Vinyl, CDs and cassette tapes</small></div></button><button class="dashcard" onclick="showStats()"><div class="dashart"><strong style="font-size:38px;color:#d56a60">▥</strong></div><div class="dashcopy"><strong>Music Collection Progress</strong><small>Your Top 500 and music statistics</small></div></button></div><button class="stats-back" onclick="goView(\'home\')">← Back to My Collections</button>';return;}
   $('coverage').textContent='Your collection home';return;
  }
  if(statsMode){
@@ -316,6 +317,6 @@ $('otherCancel').onclick=()=>$('otherModal').classList.remove('show');$('otherSa
 $('addWish').onclick=()=>openWishModal(null);$('wishCancel').onclick=()=>$('wishModal').classList.remove('show');$('wishSave').onclick=saveWish;
 render();
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js?v=3',{updateViaCache:'none'}).catch(()=>{}));
 }
 </script></body></html>
