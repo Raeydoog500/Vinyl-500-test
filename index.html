@@ -32,6 +32,18 @@ font:600 14px system-ui,sans-serif;box-shadow:none}
 .dashboard{max-width:850px;margin:0 auto;padding:18px 14px 4px}.welcome{padding:18px;border:1px solid #4a3933;border-radius:14px;background:linear-gradient(135deg,#302321,#1e1c1a)}.welcome .eyebrow{font:700 10px system-ui;letter-spacing:2px;color:#e47770}.welcome h2{font-size:25px;margin:7px 0 5px}.welcome p{font:13px/1.5 system-ui;color:#d1c2b3;margin:0}.quicksearch{display:flex;gap:8px;margin-top:14px}.quicksearch input{min-width:0;flex:1;padding:12px;border:1px solid #5a4942;border-radius:9px;background:#171717;color:#fff;font-size:14px}.quicksearch button,.quickadd{border:0;border-radius:9px;background:#b83232;color:white;padding:11px 14px;font-weight:750}.dashgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.dashcard{background:#242321;border:1px solid #403a35;border-radius:12px;padding:15px;text-align:left;color:var(--ink);min-height:105px}.dashcard strong{display:block;font-size:15px;margin:8px 0 3px}.dashcard small{color:var(--muted);font:12px system-ui}.dashicon{font-size:21px;color:#df625b}.dashsection{font:700 10px system-ui;letter-spacing:1.8px;color:#b6aa9b;margin:17px 2px 8px}
 .stats-page{display:grid;gap:12px}.stats-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.stats-heading h2{margin:0;font-size:21px}.stats-back{border:1px solid #51453e;background:#302c29;color:var(--ink);border-radius:9px;padding:9px 12px;font-weight:700}.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stats-tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.stats-tile b{display:block;font-size:25px;color:#fff}.stats-tile small{display:block;color:var(--muted);font:11px system-ui;margin-top:4px}.stats-panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.stats-panel h3{font-size:14px;margin:0 0 10px}.stats-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font:13px system-ui}.stats-row:last-child{border-bottom:0}.stats-note{color:var(--muted);font:12px/1.5 system-ui;margin:0}
 @media(min-width:600px){nav{top:0}.list{grid-template-columns:1fr 1fr}.modal{align-items:center;justify-content:center}.sheet{max-width:480px;border-radius:18px}.dashgrid{grid-template-columns:repeat(4,1fr)}}
+ 
+ 
+.styled-picker{position:relative;min-width:0;font-family:system-ui,sans-serif}
+.styled-picker-trigger{width:100%;min-height:40px;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:9px 12px;border:1px solid #51453e;border-radius:10px;background:#292624;color:#f3eadb;font:600 14px system-ui,sans-serif}
+.styled-picker-chevron{font-size:20px;line-height:1;color:#f3eadb;margin-left:12px}
+.styled-picker-menu{display:none;position:absolute;z-index:60;left:0;right:0;top:calc(100% + 5px);padding:5px;background:#292624;border:1px solid #51453e;border-radius:10px;box-shadow:0 8px 24px #0009}
+.styled-picker.open .styled-picker-menu{display:block}
+.styled-picker-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:6px;background:transparent;color:#f3eadb;text-align:left;font:600 14px system-ui,sans-serif}
+.styled-picker-menu button[aria-selected="true"],.styled-picker-menu button:focus{background:#403631;outline:none}
+select.native-picker-hidden{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important}
+#topFilters .styled-picker{flex:1 1 0;width:0}
+#otherTools .styled-picker{width:100%}
 </style></head>
 <body>
 <header><div class="brand"><h1>VINYL 500</h1><span>THE COLLECTOR'S EDITION</span></div>
@@ -250,7 +262,20 @@ $('save').onclick=()=>{const nextStatus=$('status').value;saved[activeRank]={sta
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>goView(b.dataset.view));
 $('topFilterSelect').onchange=e=>{filter=e.target.value;render();};
 $('rankRange').onchange=render;
-$('collectionMedia').onchange=render;
+function makeStyledPicker(selectId){
+ const select=$(selectId); if(!select)return;
+ const wrap=document.createElement('div');wrap.className='styled-picker';wrap.id=selectId+'Styled';
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='styled-picker-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+ const menu=document.createElement('div');menu.className='styled-picker-menu';menu.setAttribute('role','listbox');menu.setAttribute('aria-label',selectId+' options');
+ const refresh=()=>{const opt=select.options[select.selectedIndex];trigger.innerHTML='';trigger.append(document.createTextNode(opt?opt.text:'Choose'));const arrow=document.createElement('span');arrow.className='styled-picker-chevron';arrow.textContent='⌄';trigger.append(arrow);menu.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.value===select.value)));};
+ Array.from(select.options).forEach(opt=>{const b=document.createElement('button');b.type='button';b.textContent=opt.text;b.dataset.value=opt.value;b.setAttribute('role','option');b.onclick=()=>{select.value=opt.value;refresh();wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false');select.dispatchEvent(new Event('change',{bubbles:true}));};menu.append(b);});
+ trigger.onclick=()=>{const open=wrap.classList.toggle('open');trigger.setAttribute('aria-expanded',String(open));};
+ wrap.append(trigger,menu);select.classList.add('native-picker-hidden');select.insertAdjacentElement('afterend',wrap);refresh();
+ document.addEventListener('click',e=>{if(!wrap.contains(e.target)){wrap.classList.remove('open');trigger.setAttribute('aria-expanded','false');}});
+ select.addEventListener('change',refresh);
+}
+makeStyledPicker('topFilterSelect');makeStyledPicker('rankRange');makeStyledPicker('collectionMedia');
+$('topFilterSelect').onchange=e=>{filter=e.target.value;render();};$('rankRange').onchange=render;$('collectionMedia').onchange=render;
 $('search').oninput=render;
 $('addRecord').onclick=()=>openOtherModal(null);
 $('otherCancel').onclick=()=>$('otherModal').classList.remove('show');$('otherSave').onclick=saveOther;
