@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171717"><meta name="description" content="VINYL 500 — your music, your collection."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VINYL 500"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>VINYL 500 — Your Music. Your Collection.</title>
+<meta name="theme-color" content="#171717"><meta name="description" content="VINYL 500 — your music, your collection."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VINYL 500"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>My Collections — Your collection. All in one place.</title>
 <style>
 :root{--bg:#171717;--card:#242321;--ink:#f3eadb;--muted:#b6aa9b;--accent:#c43b3b;--line:#403a35;--green:#73ad86;--amber:#d6a34a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,ui-serif,system-ui,sans-serif}
@@ -46,26 +46,26 @@ select.native-picker-hidden{position:absolute!important;width:1px!important;heig
 #otherTools .styled-picker{width:100%}
 </style></head>
 <body>
-<header><div class="brand"><h1>VINYL 500</h1><span>THE COLLECTOR'S EDITION</span></div>
+<header><div class="brand"><h1>MY COLLECTIONS</h1><span>YOUR COLLECTION. ALL IN ONE PLACE.</span></div>
 <div class="stats"><div class="stat"><b id="ownedCount">0</b><small>OWNED</small></div><div class="stat"><b id="remainingCount">500</b><small>TO FIND</small></div><div class="stat"><b id="percent">0%</b><small>OF TOP 500</small></div></div>
 <div class="progress"><i id="progressBar"></i></div><div style="font-size:10px;color:#d4dce2;margin-top:8px" id="coverage"></div></header>
 <section class="dashboard">
- <div class="welcome"><div class="eyebrow">THE COLLECTOR'S EDITION</div><h2>Your music. Your collection.</h2>
- <p>A home for every record, album and discovery. Find what you own before you buy — and keep track of what you're hunting for.</p>
+ <div class="welcome"><div class="eyebrow">THE COLLECTOR'S EDITION</div><h2>Your collection. All in one place.</h2>
+ <p>A home for your music, books and films. Keep everything you collect organised in one place.</p>
 </div>
  <div class="dashsection">YOUR COLLECTION</div>
  <div class="dashgrid">
-  <button class="dashcard" onclick="goView('other')"><span class="dashicon">♫</span><strong>My Music Collection</strong><small>All formats, one library</small></button>
-  <button class="dashcard" onclick="goView('all')"><span class="dashicon">◉</span><strong>Rolling Stone Top 500</strong><small>The 2020 vinyl challenge</small></button>
+  <button class="dashcard" onclick="goView('musicHome')"><span class="dashicon">♫</span><strong>Music</strong><small>VINYL 500 and your wider music collection</small></button>
+  <button class="dashcard" onclick="goView('books')"><span class="dashicon">▤</span><strong>Books</strong><small>Your books, authors and editions</small></button><button class="dashcard" onclick="goView('films')"><span class="dashicon">▣</span><strong>Films &amp; TV</strong><small>DVD, Blu-ray, 4K and box sets</small></button>
   <button class="dashcard" onclick="goView('wishlist')"><span class="dashicon">＋</span><strong>My Wishlist</strong><small>Anything you want to find</small></button>
   <button class="dashcard" onclick="showStats()"><span class="dashicon">▥</span><strong>Collection Progress</strong><small>Your collecting milestones</small></button>
  </div>
 </section>
-<nav><button class="active" data-view="all">Top 500</button><button data-view="owned">Owned</button><button data-view="need">Need</button><button data-view="sold">Sold</button><button data-view="wishlist">My Wishlist</button><button data-view="other">My Music Collection</button><button data-view="books">Books</button></nav>
-<main><div class="main-tools"><button id="addRecord" class="quickadd">＋ Add Record</button><button id="addBook" class="quickadd" style="display:none">＋ Add Book</button><div class="search"><input id="search" placeholder="Search artist, album or record…" autocomplete="off"></div></div>
+<nav><button class="active" data-view="home">Home</button><button data-view="all">Top 500</button><button data-view="owned">Owned</button><button data-view="need">Need</button><button data-view="sold">Sold</button><button data-view="wishlist">My Wishlist</button><button data-view="other">My Music Collection</button></nav>
+<main><div class="main-tools"><button id="addRecord" class="quickadd">＋ Add Record</button><div class="search"><input id="search" placeholder="Search artist, album or record…" autocomplete="off"></div></div>
 <div id="topFilters" class="filter"><label for="topFilterSelect">Status:</label><select id="topFilterSelect"><option value="all">All albums</option><option value="need">Need</option><option value="owned">Owned</option><option value="gifts">Gift received</option></select><label for="rankRange">Ranks:</label><select id="rankRange"><option value="all">1–500</option><option value="1-100">1–100</option><option value="101-200">101–200</option><option value="201-300">201–300</option><option value="301-400">301–400</option><option value="401-500">401–500</option></select></div>
 <div id="wishlistTools" style="display:none;margin:4px 0 14px"><button id="addWish" class="quickadd" style="width:100%">＋ Add to My Wishlist</button><p style="font-size:12px;color:#b6aa9b;margin:9px 2px">Save anything you want to find, including albums outside the Rolling Stone Top 500. The format you want is recorded separately.</p></div>
-<div id="booksTools" style="display:none;margin:4px 0 14px"><p style="font-size:12px;color:#b6aa9b;margin:0 2px 10px">Your book collection. Add books now; cover pictures can be added in a later update.</p></div> <div id="otherTools" style="display:none;margin:4px 0 14px"><div class="filter"><label for="collectionMedia">Media:</label><select id="collectionMedia"><option value="all">All media</option><option value="Vinyl">Vinyl</option><option value="CD">CD</option><option value="Cassette tape">Cassette</option><option value="Sold">Sold</option></select></div><p style="font-size:12px;color:#b6aa9b;margin:9px 2px">Your wider physical music collection: vinyl, CDs and cassette tapes. Owned vinyl that matches a Top 500 album also updates your Top 500 progress. Sold records remain in your history but no longer count as owned. Use the Add Record button above to add an item.</p></div><div id="list" class="list"></div></main>
+<div id="booksTools" style="display:none;margin:4px 0 14px"><button id="addBook" class="quickadd" style="width:100%">＋ Add Book</button><p style="font-size:12px;color:#b6aa9b;margin:0 2px 10px">Your book collection. Add books now; cover pictures can be added in a later update.</p></div> <div id="filmsTools" style="display:none;margin:4px 0 14px"><p style="color:#b6aa9b">Your Films &amp; TV collection will live here, with DVD, Blu-ray, 4K UHD and box sets.</p><div class="empty">Films &amp; TV is the next collection section to build.</div></div> <div id="otherTools" style="display:none;margin:4px 0 14px"><div class="filter"><label for="collectionMedia">Media:</label><select id="collectionMedia"><option value="all">All media</option><option value="Vinyl">Vinyl</option><option value="CD">CD</option><option value="Cassette tape">Cassette</option><option value="Sold">Sold</option></select></div><p style="font-size:12px;color:#b6aa9b;margin:9px 2px">Your wider physical music collection: vinyl, CDs and cassette tapes. Owned vinyl that matches a Top 500 album also updates your Top 500 progress. Sold records remain in your history but no longer count as owned. Use the Add Record button above to add an item.</p></div><div id="list" class="list"></div></main>
 <footer>Rolling Stone 2020 list • Your changes are saved on this device.<br><button onclick="exportBackup()" style="margin:12px 5px;padding:9px 12px;border-radius:9px;border:1px solid #cfc7b9;background:#fff">Export backup</button><label style="display:inline-block;margin:12px 5px;padding:9px 12px;border-radius:9px;border:1px solid #cfc7b9;background:#fff;color:#182b3a;font-size:11px;font-weight:700">Import backup<input type="file" accept="application/json" onchange="importBackup(event)" style="display:none"></label></footer>
 <div id="modal" class="modal"><div class="sheet"><h2 id="modalTitle">Update album</h2><div id="modalSub" class="artist"></div>
 <label>Collection status</label><select id="status"><option value="Need">Need</option><option value="Owned">Owned</option><option value="Gift received">Gift received</option><option value="Sold">Sold</option></select>
@@ -112,7 +112,7 @@ let saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 let otherRecords=[]; try{otherRecords=JSON.parse(localStorage.getItem('vinyl500_other_records_v1')||'[]')}catch(e){}
 let wishlist=[]; try{wishlist=JSON.parse(localStorage.getItem('vinyl500_wishlist_v1')||'[]')}catch(e){}
 let books=[];try{books=JSON.parse(localStorage.getItem('mycollections_books_v1')||'[]')}catch(e){}let editingBookId=null;
-let editingOtherId=null, editingWishId=null; let view='all', filter='all', activeRank=null;
+let editingOtherId=null, editingWishId=null; let view='home', filter='all', activeRank=null;
 const $=id=>document.getElementById(id);
 function state(a){let s=saved[a.rank]||{status:'Need'};if(s.status==='Need to buy'||s.status==='Want to buy')s={...s,status:'Need'};return s;}
 function persist(){localStorage.setItem(KEY,JSON.stringify(saved));render();}
@@ -162,13 +162,13 @@ function unlinkDeletedCollectionRecord(record){
  }
 }
 function counts(){let owned=albums.filter(a=>{let s=state(a);return s.status==='Owned'||s.status==='Gift received'}).length;$('ownedCount').textContent=owned;$('remainingCount').textContent=Math.max(0,albums.length-owned);$('percent').textContent=Math.round(owned/Math.max(1,albums.length)*100)+'%';$('progressBar').style.width=(owned/Math.max(1,albums.length)*100)+'%';$('coverage').textContent=albums.length+' of 500 album records in the Top 500';}
-function goView(next){view=next;if(next!=='all'){filter='all';$('topFilterSelect').value='all';}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===next));$('search').value='';render();document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});}
+function goView(next){if(next==='musicHome'){next='all';}view=next;if(next!=='all'){filter='all';$('topFilterSelect').value='all';}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===next));$('search').value='';render();document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});}
 function showStats(){goView('stats');}
 function render(){
  syncCollectionToTop500();
  counts();
- const otherMode=view==='other', booksMode=view==='books', wishMode=view==='wishlist', statsMode=view==='stats';
- $('topFilters').style.display=view==='all'?'flex':'none';
+ const homeMode=view==='home', musicHomeMode=view==='musicHome', otherMode=view==='other', booksMode=view==='books', filmsMode=view==='films', wishMode=view==='wishlist', statsMode=view==='stats';
+ $('topFilters').style.display=view==='all'?'flex':'none';document.querySelector('.dashboard').style.display=homeMode?'block':'none';document.querySelector('header').style.display=homeMode?'none':'block';$('filmsTools').style.display=filmsMode?'block':'none';
  $('otherTools').style.display=otherMode?'block':'none';$('booksTools').style.display=booksMode?'block':'none';$('addBook').style.display=booksMode?'block':'none';
  $('wishlistTools').style.display=wishMode?'block':'none';
  $('addRecord').style.display=(statsMode||booksMode)?'none':'block';
@@ -176,6 +176,11 @@ function render(){
  $('search').placeholder=otherMode?'Search your music collection…':booksMode?'Search your books…':wishMode?'Search your wishlist…':'Search all 500 albums, artist or rank…';
  let q=$('search').value.trim().toLowerCase();
  let rankRange=$('rankRange')?.value||'all';
+ if(homeMode||musicHomeMode){
+  $('topFilters').style.display='none';$('otherTools').style.display='none';$('booksTools').style.display='none';$('filmsTools').style.display='none';$('wishlistTools').style.display='none';$('addRecord').style.display='none';$('search').parentElement.style.display='none';$('list').innerHTML='';
+  if(musicHomeMode){goView('all');return;}
+  $('coverage').textContent='Your collection home';return;
+ }
  if(statsMode){
   const ownedTop=albums.filter(a=>['Owned','Gift received'].includes(state(a).status)).length;
   const giftTop=albums.filter(a=>state(a).status==='Gift received').length;
