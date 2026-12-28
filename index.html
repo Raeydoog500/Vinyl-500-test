@@ -61,11 +61,11 @@ select.native-picker-hidden{position:absolute!important;width:1px!important;heig
   <button class="dashcard" onclick="showStats()"><span class="dashicon">▥</span><strong>Collection Progress</strong><small>Your collecting milestones</small></button>
  </div>
 </section>
-<nav><button class="active" data-view="all">Top 500</button><button data-view="owned">Owned</button><button data-view="need">Need</button><button data-view="sold">Sold</button><button data-view="wishlist">My Wishlist</button><button data-view="other">My Music Collection</button></nav>
-<main><div class="main-tools"><button id="addRecord" class="quickadd">＋ Add Record</button><div class="search"><input id="search" placeholder="Search artist, album or record…" autocomplete="off"></div></div>
+<nav><button class="active" data-view="all">Top 500</button><button data-view="owned">Owned</button><button data-view="need">Need</button><button data-view="sold">Sold</button><button data-view="wishlist">My Wishlist</button><button data-view="other">My Music Collection</button><button data-view="books">Books</button></nav>
+<main><div class="main-tools"><button id="addRecord" class="quickadd">＋ Add Record</button><button id="addBook" class="quickadd" style="display:none">＋ Add Book</button><div class="search"><input id="search" placeholder="Search artist, album or record…" autocomplete="off"></div></div>
 <div id="topFilters" class="filter"><label for="topFilterSelect">Status:</label><select id="topFilterSelect"><option value="all">All albums</option><option value="need">Need</option><option value="owned">Owned</option><option value="gifts">Gift received</option></select><label for="rankRange">Ranks:</label><select id="rankRange"><option value="all">1–500</option><option value="1-100">1–100</option><option value="101-200">101–200</option><option value="201-300">201–300</option><option value="301-400">301–400</option><option value="401-500">401–500</option></select></div>
 <div id="wishlistTools" style="display:none;margin:4px 0 14px"><button id="addWish" class="quickadd" style="width:100%">＋ Add to My Wishlist</button><p style="font-size:12px;color:#b6aa9b;margin:9px 2px">Save anything you want to find, including albums outside the Rolling Stone Top 500. The format you want is recorded separately.</p></div>
-<div id="otherTools" style="display:none;margin:4px 0 14px"><div class="filter"><label for="collectionMedia">Media:</label><select id="collectionMedia"><option value="all">All media</option><option value="Vinyl">Vinyl</option><option value="CD">CD</option><option value="Cassette tape">Cassette</option><option value="Sold">Sold</option></select></div><p style="font-size:12px;color:#b6aa9b;margin:9px 2px">Your wider physical music collection: vinyl, CDs and cassette tapes. Owned vinyl that matches a Top 500 album also updates your Top 500 progress. Sold records remain in your history but no longer count as owned. Use the Add Record button above to add an item.</p></div><div id="list" class="list"></div></main>
+<div id="booksTools" style="display:none;margin:4px 0 14px"><p style="font-size:12px;color:#b6aa9b;margin:0 2px 10px">Your book collection. Add books now; cover pictures can be added in a later update.</p></div> <div id="otherTools" style="display:none;margin:4px 0 14px"><div class="filter"><label for="collectionMedia">Media:</label><select id="collectionMedia"><option value="all">All media</option><option value="Vinyl">Vinyl</option><option value="CD">CD</option><option value="Cassette tape">Cassette</option><option value="Sold">Sold</option></select></div><p style="font-size:12px;color:#b6aa9b;margin:9px 2px">Your wider physical music collection: vinyl, CDs and cassette tapes. Owned vinyl that matches a Top 500 album also updates your Top 500 progress. Sold records remain in your history but no longer count as owned. Use the Add Record button above to add an item.</p></div><div id="list" class="list"></div></main>
 <footer>Rolling Stone 2020 list • Your changes are saved on this device.<br><button onclick="exportBackup()" style="margin:12px 5px;padding:9px 12px;border-radius:9px;border:1px solid #cfc7b9;background:#fff">Export backup</button><label style="display:inline-block;margin:12px 5px;padding:9px 12px;border-radius:9px;border:1px solid #cfc7b9;background:#fff;color:#182b3a;font-size:11px;font-weight:700">Import backup<input type="file" accept="application/json" onchange="importBackup(event)" style="display:none"></label></footer>
 <div id="modal" class="modal"><div class="sheet"><h2 id="modalTitle">Update album</h2><div id="modalSub" class="artist"></div>
 <label>Collection status</label><select id="status"><option value="Need">Need</option><option value="Owned">Owned</option><option value="Gift received">Gift received</option><option value="Sold">Sold</option></select>
@@ -86,6 +86,16 @@ select.native-picker-hidden{position:absolute!important;width:1px!important;heig
 <div class="buttons"><button id="otherCancel">Cancel</button><button class="save" id="otherSave">Save record</button></div>
 </div></div>
 
+<div id="bookModal" class="modal"><div class="sheet">
+<h2 id="bookModalTitle">Add a Book</h2><div class="artist">Keep track of your books, editions and formats.</div>
+<label>Book title</label><input id="bookTitle" placeholder="Title" required>
+<label>Author</label><input id="bookAuthor" placeholder="Author" required>
+<div class="row"><div><label>Format</label><select id="bookFormat"><option>Paperback</option><option>Hardback</option><option>Special edition</option><option>Box set</option><option>Other</option></select></div><div><label>Year (optional)</label><input id="bookYear" type="number" min="1400" max="2100" placeholder="e.g. 2020"></div></div>
+<div class="row"><div><label>ISBN (optional)</label><input id="bookIsbn" placeholder="ISBN"></div><div><label>Status</label><select id="bookStatus"><option>Owned</option><option>Gift received</option><option>Sold</option><option>Want to buy</option></select></div></div>
+<label>Notes (optional)</label><textarea id="bookNotes" placeholder="Edition, condition or anything to remember…"></textarea>
+<div class="buttons"><button id="bookCancel">Cancel</button><button class="save" id="bookSave">Save book</button></div>
+</div></div>
+
 <div id="wishModal" class="modal"><div class="sheet">
 <h2 id="wishModalTitle">Add to My Wishlist</h2><div class="artist">Keep track of albums and records you want to find.</div>
 <label>Artist</label><input id="wishArtist" placeholder="Artist or band">
@@ -101,6 +111,7 @@ const KEY='vinyl500_collection_v1';
 let saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 let otherRecords=[]; try{otherRecords=JSON.parse(localStorage.getItem('vinyl500_other_records_v1')||'[]')}catch(e){}
 let wishlist=[]; try{wishlist=JSON.parse(localStorage.getItem('vinyl500_wishlist_v1')||'[]')}catch(e){}
+let books=[];try{books=JSON.parse(localStorage.getItem('mycollections_books_v1')||'[]')}catch(e){}let editingBookId=null;
 let editingOtherId=null, editingWishId=null; let view='all', filter='all', activeRank=null;
 const $=id=>document.getElementById(id);
 function state(a){let s=saved[a.rank]||{status:'Need'};if(s.status==='Need to buy'||s.status==='Want to buy')s={...s,status:'Need'};return s;}
@@ -156,13 +167,13 @@ function showStats(){goView('stats');}
 function render(){
  syncCollectionToTop500();
  counts();
- const otherMode=view==='other', wishMode=view==='wishlist', statsMode=view==='stats';
+ const otherMode=view==='other', booksMode=view==='books', wishMode=view==='wishlist', statsMode=view==='stats';
  $('topFilters').style.display=view==='all'?'flex':'none';
- $('otherTools').style.display=otherMode?'block':'none';
+ $('otherTools').style.display=otherMode?'block':'none';$('booksTools').style.display=booksMode?'block':'none';$('addBook').style.display=booksMode?'block':'none';
  $('wishlistTools').style.display=wishMode?'block':'none';
- $('addRecord').style.display=statsMode?'none':'block';
+ $('addRecord').style.display=(statsMode||booksMode)?'none':'block';
  $('search').parentElement.style.display=statsMode?'none':'flex';
- $('search').placeholder=otherMode?'Search your music collection…':wishMode?'Search your wishlist…':'Search all 500 albums, artist or rank…';
+ $('search').placeholder=otherMode?'Search your music collection…':booksMode?'Search your books…':wishMode?'Search your wishlist…':'Search all 500 albums, artist or rank…';
  let q=$('search').value.trim().toLowerCase();
  let rankRange=$('rankRange')?.value||'all';
  if(statsMode){
@@ -184,6 +195,11 @@ function render(){
    $('list').innerHTML=rows.map(r=>`<article class="album"><div class="cover"><span>WISHLIST<br>♫</span></div><div class="info"><div class="rank">${esc(r.format||'Vinyl')} · ${esc(r.type||'Album')}</div><div class="title">${esc(r.title)}</div><div class="artist">${esc(r.artist)}</div><div class="meta">${r.price?`<span class="pill">Approx. £${esc(r.price)}</span>`:''}${r.where?`<span class="pill">${esc(r.where)}</span>`:''}</div><div class="actions"><button class="primary" onclick="moveWishToCollection('${r.id}')">Bought – add to collection</button><button onclick="editWish('${r.id}')">Edit</button><button onclick="deleteWish('${r.id}')">Remove</button></div></div></article>`).join('')||'<div class="empty">Your wishlist is empty. Add an album, single or record you would like to find.</div>';
    $('coverage').textContent=wishlist.length+' items on your wishlist';return;
  }
+ if(booksMode){
+  const rows=books.filter(b=>!q||(`${b.title} ${b.author} ${b.isbn||''} ${b.format||''} ${b.year||''} ${b.status||''}`).toLowerCase().includes(q));
+  $('list').innerHTML=rows.map(b=>`<article class="album"><div class="cover"><span>BOOK<br>▤</span></div><div class="info"><div class="rank">${esc(b.format||'Book')} ${b.year?'· '+esc(b.year):''}</div><div class="title">${esc(b.title)}</div><div class="artist">${esc(b.author)}</div><div class="meta"><span class="pill ${['Owned','Gift received'].includes(b.status)?'owned':''}">${esc(b.status||'Owned')}</span>${b.isbn?`<span class="pill">ISBN ${esc(b.isbn)}</span>`:''}</div><div class="actions"><button class="primary" onclick="editBook('${b.id}')">Edit details</button><button onclick="deleteBook('${b.id}')">Delete</button></div></div></article>`).join('')||'<div class="empty">Your book collection is empty. Tap “Add Book” to get started.</div>';
+  $('coverage').textContent=books.length+' books in your collection';return;
+ }
  if(otherMode){
    let mediaFilter=$('collectionMedia')?.value||'all';
    let rows=otherRecords.filter(r=>{if(mediaFilter==='Sold' ? String(r.status||'').trim()!=='Sold' : mediaFilter!=='all' && String(r.format||'Vinyl').toLowerCase()!==mediaFilter.toLowerCase())return false;return !q||(`${r.artist} ${r.title} ${r.type} ${r.year||''} ${r.format||''} ${r.status||''}`).toLowerCase().includes(q);});
@@ -193,6 +209,10 @@ function render(){
  let rows=albums.filter(a=>{if(rankRange!=='all'){let parts=rankRange.split('-').map(Number);if(a.rank<parts[0]||a.rank>parts[1])return false;}let s=state(a),isOwned=s.status==='Owned'||s.status==='Gift received';if(view==='need'&&isOwned)return false;if(view==='owned'&&!isOwned)return false;if(view==='sold'&&s.status!=='Sold')return false;if(view==='gifts'&&s.status!=='Gift received')return false;if(filter==='need'&&isOwned)return false;if(filter==='owned'&&!isOwned)return false;if(filter==='gifts'&&s.status!=='Gift received')return false;return !q||(`${a.rank} ${a.artist} ${a.title} ${a.year||''}`).toLowerCase().includes(q)});
  $('list').innerHTML=rows.map(a=>{let s=state(a),owned=s.status==='Owned'||s.status==='Gift received';let cls=owned?'owned':(s.status==='Sold'?'sold':'');let coverQuery=encodeURIComponent(a.artist+' '+a.title+' album cover');let inWish=wishlist.some(w=>w.topRank===a.rank);return `<article class="album"><div class="cover"><span>VINYL<br>#${a.rank}</span></div><div class="info"><div class="rank">#${a.rank} · ${a.year||''}</div><div class="title">${esc(a.title)}</div><div class="artist">${esc(a.artist)}</div><div class="meta"><span class="pill ${cls}">${esc(s.status)}</span></div><div class="actions"><button class="primary" onclick="edit(${a.rank})">${owned?'Edit details':'Update status'}</button>${owned?`<button onclick="removeTopOwned(${a.rank})">Delete</button>`:''}<button onclick="toggleTopWish(${a.rank})">${inWish?'On wishlist':'＋ Wishlist'}</button><button onclick="window.open('https://www.google.com/search?tbm=isch&q=${coverQuery}','_blank')">Find cover</button></div></div></article>`}).join('')||'<div class="empty">No albums match that search.</div>';
 }
+function openBookModal(b){editingBookId=b?b.id:null;$('bookModalTitle').textContent=b?'Edit Book':'Add a Book';$('bookTitle').value=b?.title||'';$('bookAuthor').value=b?.author||'';$('bookFormat').value=b?.format||'Paperback';$('bookYear').value=b?.year||'';$('bookIsbn').value=b?.isbn||'';$('bookStatus').value=b?.status||'Owned';$('bookNotes').value=b?.notes||'';$('bookModal').classList.add('show');}
+window.editBook=id=>{const b=books.find(x=>x.id===id);if(b)openBookModal(b)};
+window.deleteBook=id=>{if(confirm('Delete this book from your collection?')){books=books.filter(x=>x.id!==id);localStorage.setItem('mycollections_books_v1',JSON.stringify(books));render();}};
+function saveBook(){const title=$('bookTitle').value.trim(),author=$('bookAuthor').value.trim();if(!title||!author){alert('Please enter both the book title and author.');return;}const b={id:editingBookId||String(Date.now()),title,author,format:$('bookFormat').value,year:$('bookYear').value,isbn:$('bookIsbn').value.trim(),status:$('bookStatus').value,notes:$('bookNotes').value};if(editingBookId)books=books.map(x=>x.id===editingBookId?b:x);else books.unshift(b);localStorage.setItem('mycollections_books_v1',JSON.stringify(books));$('bookModal').classList.remove('show');render();}
 function openOtherModal(r){
  editingOtherId=r?r.id:null;
  $('otherModalTitle').textContent=r?'Edit record':'Add to My Music Collection';
@@ -277,7 +297,7 @@ function makeStyledPicker(selectId){
 makeStyledPicker('topFilterSelect');makeStyledPicker('rankRange');makeStyledPicker('collectionMedia');
 $('topFilterSelect').onchange=e=>{filter=e.target.value;render();};$('rankRange').onchange=render;$('collectionMedia').onchange=render;
 $('search').oninput=render;
-$('addRecord').onclick=()=>openOtherModal(null);
+$('addBook').onclick=()=>openBookModal(null);$('bookCancel').onclick=()=>$('bookModal').classList.remove('show');$('bookSave').onclick=saveBook;$('addRecord').onclick=()=>openOtherModal(null);
 $('otherCancel').onclick=()=>$('otherModal').classList.remove('show');$('otherSave').onclick=saveOther;
 $('addWish').onclick=()=>openWishModal(null);$('wishCancel').onclick=()=>$('wishModal').classList.remove('show');$('wishSave').onclick=saveWish;
 render();
