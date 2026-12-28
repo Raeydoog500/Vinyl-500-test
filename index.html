@@ -88,24 +88,48 @@ function state(a){let s=saved[a.rank]||{status:'Need'};if(s.status==='Need to bu
 function persist(){localStorage.setItem(KEY,JSON.stringify(saved));render();}
 function normaliseMatch(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'');}
 function syncCollectionToTop500(){
- // An owned vinyl entry in My Music Collection must also count towards the
- // vinyl-only Top 500 challenge. CDs and cassettes remain separate.
+ // My Music Collection is the source of truth for matching owned vinyl records.
+ // Other formats never affect the vinyl-only Top 500 challenge.
  let changed=false;
- otherRecords.forEach(r=>{
-  if(!r || normaliseMatch(r.format)!=='vinyl' || !['Owned','Gift received'].includes(String(r.status||'').trim())) return;
-  const artistKey=normaliseMatch(r.artist), titleKey=normaliseMatch(r.title);
-  if(!artistKey || !titleKey) return;
-  const match=albums.find(a=>normaliseMatch(a.artist)===artistKey && normaliseMatch(a.title)===titleKey);
-  if(match){
-   const current=saved[match.rank]||{status:'Need'};
-   // Preserve an existing Top 500 status; otherwise promote it from the collection.
-   if(current.status!=='Owned'&&current.status!=='Gift received'){
-    saved[match.rank]={...current,status:r.status,date:r.date||current.date||'',price:r.price||current.price||'',details:r.details||current.details||'',notes:r.notes||current.notes||''};
+ albums.forEach(a=>{
+  const matches=otherRecords.filter(r=>
+   r && normaliseMatch(r.format)==='vinyl' &&
+   normaliseMatch(r.artist)===normaliseMatch(a.artist) &&
+   normaliseMatch(r.title)===normaliseMatch(a.title) &&
+   ['Owned','Gift received'].includes(String(r.status||'').trim())
+  );
+  if(matches.length){
+   const r=matches[0], current=saved[a.rank]||{status:'Need'};
+   const nextStatus=r.status==='Gift received'?'Gift received':'Owned';
+   if(current.status!==nextStatus){
+    saved[a.rank]={...current,status:nextStatus,date:r.date||current.date||'',price:r.price||current.price||'',details:r.details||current.details||'',notes:r.notes||current.notes||''};
     changed=true;
    }
   }
  });
  if(changed) localStorage.setItem(KEY,JSON.stringify(saved));
+}
+function unlinkDeletedCollectionRecord(record){
+ // When the last owned vinyl copy matching a Top 500 entry is deleted,
+ // remove its collection-derived ownership from the challenge as well.
+ if(!record || normaliseMatch(record.format)!=='vinyl' ||
+    !['Owned','Gift received'].includes(String(record.status||'').trim())) return;
+ const match=albums.find(a=>
+  normaliseMatch(a.artist)===normaliseMatch(record.artist) &&
+  normaliseMatch(a.title)===normaliseMatch(record.title)
+ );
+ if(!match) return;
+ const anotherOwnedCopy=otherRecords.some(r=>
+  r && normaliseMatch(r.format)==='vinyl' &&
+  normaliseMatch(r.artist)===normaliseMatch(match.artist) &&
+  normaliseMatch(r.title)===normaliseMatch(match.title) &&
+  ['Owned','Gift received'].includes(String(r.status||'').trim())
+ );
+ if(!anotherOwnedCopy){
+  const current=saved[match.rank]||{status:'Need'};
+  saved[match.rank]={...current,status:'Need'};
+  localStorage.setItem(KEY,JSON.stringify(saved));
+ }
 }
 function counts(){let owned=albums.filter(a=>{let s=state(a);return s.status==='Owned'||s.status==='Gift received'}).length;$('ownedCount').textContent=owned;$('remainingCount').textContent=Math.max(0,albums.length-owned);$('percent').textContent=Math.round(owned/Math.max(1,albums.length)*100)+'%';$('progressBar').style.width=(owned/Math.max(1,albums.length)*100)+'%';$('coverage').textContent=albums.length+' of 500 album records in the Top 500';}
 function goView(next){view=next;if(next!=='all'){filter='all';$('topFilterSelect').value='all';}document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===next));$('search').value='';render();document.querySelector('nav').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -132,7 +156,7 @@ function render(){
   const typeCounts={}; ownedRecords.forEach(r=>{const k=r.type||'Other';typeCounts[k]=(typeCounts[k]||0)+1;});
   const typeRows=Object.entries(typeCounts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="stats-row"><span>${esc(k)}</span><strong>${v}</strong></div>`).join('')||'<p class="stats-note">Your collection breakdown will appear here as you add records.</p>';
   $('coverage').textContent=albums.length+' of 500 Top 500 albums in the Top 500';
-  $('list').innerHTML=`<section class="stats-page"><div class="stats-heading"><h2>Collection Progress</h2><button class="stats-back" onclick="goView('all')">← Back to Top 500</button></div><p class="stats-note">Your collecting overview, based on the albums and records currently saved on this device.</p><div class="stats-grid"><div class="stats-tile"><b>${ownedTop}</b><small>TOP 500 OWNED</small></div><div class="stats-tile"><b>${needTop}</b><small>STILL TO FIND IN TOP 500</small></div><div class="stats-tile"><b>${pct}%</b><small>LOADED LIST COMPLETED</small></div><div class="stats-tile"><b>${giftTop}</b><small>GIFT RECEIVED</small></div></div><div class="stats-panel"><h3>Top 500 challenge</h3><div class="stats-row"><span>Albums loaded so far</span><strong>${albums.length} / 500</strong></div><div class="stats-row"><span>Owned or gift received</span><strong>${ownedTop}</strong></div><div class="stats-row"><span>Not yet marked owned</span><strong>${needTop}</strong></div><p class="stats-note" style="margin-top:10px">The prototype currently contains ${albums.length} of the 500 entries. The percentage above is calculated from the loaded entries only, not the full list.</p></div><div class="stats-panel"><h3>My Music Collection</h3><div class="stats-row"><span>Total saved records</span><strong>${otherRecords.length}</strong></div><div class="stats-row"><span>Owned / gift received records</span><strong>${ownedRecords.length}</strong></div><div class="stats-row"><span>Vinyl</span><strong>${formatCount('Vinyl')}</strong></div><div class="stats-row"><span>CD</span><strong>${formatCount('CD')}</strong></div><div class="stats-row"><span>Cassette</span><strong>${formatCount('Cassette')}</strong></div></div><div class="stats-panel"><h3>Collection by type</h3>${typeRows}</div><div class="stats-panel"><h3>Wishlist</h3><div class="stats-row"><span>Items wanted</span><strong>${wishlist.length}</strong></div></div></section>`;
+  $('list').innerHTML=`<section class="stats-page"><div class="stats-heading"><h2>Collection Progress</h2><button class="stats-back" onclick="goView('all')">← Back to Top 500</button></div><p class="stats-note">Your collecting overview, based on the albums and records currently saved on this device. Changes to matching vinyl records in My Music Collection are reflected in the Top 500 challenge.</p><div class="stats-grid"><div class="stats-tile"><b>${ownedTop}</b><small>TOP 500 OWNED</small></div><div class="stats-tile"><b>${needTop}</b><small>STILL TO FIND IN TOP 500</small></div><div class="stats-tile"><b>${pct}%</b><small>TOP 500 COMPLETED</small></div><div class="stats-tile"><b>${giftTop}</b><small>GIFT RECEIVED</small></div></div><div class="stats-panel"><h3>Top 500 challenge</h3><div class="stats-row"><span>Albums in the challenge</span><strong>${albums.length} / 500</strong></div><div class="stats-row"><span>Owned or gift received</span><strong>${ownedTop}</strong></div><div class="stats-row"><span>Not yet marked owned</span><strong>${needTop}</strong></div><p class="stats-note" style="margin-top:10px">The full 500-album challenge is loaded. Your percentage is owned albums divided by 500.</p></div><div class="stats-panel"><h3>My Music Collection</h3><div class="stats-row"><span>Total saved records</span><strong>${otherRecords.length}</strong></div><div class="stats-row"><span>Owned / gift received records</span><strong>${ownedRecords.length}</strong></div><div class="stats-row"><span>Vinyl</span><strong>${formatCount('Vinyl')}</strong></div><div class="stats-row"><span>CD</span><strong>${formatCount('CD')}</strong></div><div class="stats-row"><span>Cassette</span><strong>${formatCount('Cassette')}</strong></div></div><div class="stats-panel"><h3>Collection by type</h3>${typeRows}</div><div class="stats-panel"><h3>Wishlist</h3><div class="stats-row"><span>Items wanted</span><strong>${wishlist.length}</strong></div></div></section>`;
   return;
  }
  if(wishMode){
@@ -164,7 +188,7 @@ function openOtherModal(r){
  $('otherModal').classList.add('show');
 }
 window.editOther=id=>{let r=otherRecords.find(x=>x.id===id);if(r)openOtherModal(r)};
-window.deleteOther=id=>{if(confirm('Delete this record from My Music Collection?')){otherRecords=otherRecords.filter(x=>x.id!==id);localStorage.setItem('vinyl500_other_records_v1',JSON.stringify(otherRecords));render();}};
+window.deleteOther=id=>{if(confirm('Delete this record from My Music Collection?')){const record=otherRecords.find(x=>x.id===id);otherRecords=otherRecords.filter(x=>x.id!==id);localStorage.setItem('vinyl500_other_records_v1',JSON.stringify(otherRecords));unlinkDeletedCollectionRecord(record);render();}};
 function saveOther(){
  const artist=$('otherArtist').value.trim(), title=$('otherTitle').value.trim();
  if(!artist||!title){alert('Please enter both the artist and record title.');return;}
